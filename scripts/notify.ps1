@@ -116,6 +116,18 @@ function Resolve-DataDir {
     $dir = $DataDir
     if ([string]::IsNullOrWhiteSpace($dir) -or $dir.Contains('${')) { $dir = $env:CLAUDE_PLUGIN_DATA }
     if ([string]::IsNullOrWhiteSpace($dir) -or $dir.Contains('${')) {
+        # Run by hand or from Claude's shell (no CLAUDE_PLUGIN_DATA there): use the plugin's own data
+        # folder, the most recently used one if the marketplace was renamed.
+        $userHome = $env:USERPROFILE
+        if (-not $userHome) { $userHome = $env:HOME }
+        if ($userHome) {
+            $found = Get-ChildItem -LiteralPath (Join-Path (Join-Path (Join-Path $userHome '.claude') 'plugins') 'data') `
+                -Directory -Filter 'task-notifier-*' -ErrorAction SilentlyContinue |
+                Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if ($found) { $dir = $found.FullName }
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($dir) -or $dir.Contains('${')) {
         $base = $env:LOCALAPPDATA
         if (-not $base) { $base = [System.IO.Path]::GetTempPath() }
         $dir = Join-Path $base 'claude-task-notifier'

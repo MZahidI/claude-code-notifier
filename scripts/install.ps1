@@ -1,22 +1,24 @@
 <#
 .SYNOPSIS
-    Installs (or removes) Task Notifier without the /plugin command or the claude CLI.
+    For development: makes Claude Code load Task Notifier from this working copy
+    (or removes it again). Normal users install from GitHub instead, see README.
 
 .DESCRIPTION
-    The VS Code extension does not offer the interactive /plugin command. This script
-    does the same thing by adding two entries to your Claude Code user settings
+    Adds two entries to your Claude Code user settings
     (%USERPROFILE%\.claude\settings.json), which the VS Code extension and the CLI share:
 
-      extraKnownMarketplaces.task-notifier-local  -> this folder
-      enabledPlugins."task-notifier@task-notifier-local" = true
+      extraKnownMarketplaces.claude-code-notifier  -> this folder
+      enabledPlugins."task-notifier@claude-code-notifier" = true
 
+    It uses the same marketplace name as the GitHub install, so it replaces that
+    source with this folder; put the GitHub entry back (README) to return.
     Everything else in settings.json is kept, and a backup is written next to it first.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File D:\Tools\task-notifier\scripts\install.ps1
+    powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File D:\Tools\task-notifier\scripts\install.ps1 -Uninstall
+    powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Uninstall
 #>
 [CmdletBinding()]
 param(
@@ -27,8 +29,8 @@ param(
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 
-$marketplaceName = 'task-notifier-local'
-$pluginId = 'task-notifier@task-notifier-local'
+$marketplaceName = 'claude-code-notifier'
+$pluginId = 'task-notifier@claude-code-notifier'
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 function Set-Member {

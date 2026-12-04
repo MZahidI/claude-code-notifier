@@ -5,7 +5,7 @@
   "version": "1.1.0",
   "description": "Native Windows toast notifications (bottom-right corner) when Claude finishes a task, needs your input, or stops with an error. Works per chat, so every conversation gets its own notification.",
   "author": {
-    "name": "Task Notifier contributors"
+    "name": "MZahidI"
   },
   "license": "MIT",
   "keywords": ["notifications", "windows", "toast", "productivity", "vscode"],

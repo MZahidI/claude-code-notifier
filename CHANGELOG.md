@@ -2,6 +2,10 @@
 
 ## 1.1.0
 
+- Install from GitHub (`MZahidI/claude-code-notifier`); the marketplace is renamed from `task-notifier-local` to `claude-code-notifier`, so the plugin id is now `task-notifier@claude-code-notifier`
+- `scripts/install.ps1` is now a development tool that loads a working copy
+- Fix: `/task-notifier:history` and `/task-notifier:test` used the wrong data folder ("No task history yet") because Claude's shell has no `CLAUDE_PLUGIN_DATA`
+
 - New option `wait_for_agents`: one toast when the prompt and all its background agents are done, timed from your prompt, instead of one per agent report. It waits only for agents that prompt started, so a later prompt still gets its toast while an older agent runs
 - Fix: an agent reporting back no longer replaces the stored "last prompt" with `<task-notification>` text
 
