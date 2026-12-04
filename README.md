@@ -95,6 +95,31 @@ In the Claude Code CLI you can also use `/plugin configure task-notifier@claude-
 | `phone_push` | empty | ntfy topic (or full URL of your own ntfy server) to also push to your phone |
 | `keep_history` | true | Keep a local log for `/task-notifier:history` |
 
+### Sub-agents
+
+When a prompt uses sub-agents, what you get depends on how Claude runs them:
+
+| Sub-agents run | `wait_for_agents: false` (default) | `wait_for_agents: true` |
+|---|---|---|
+| In the foreground (Claude waits for them inside your turn) | One toast when the prompt is done | The same |
+| In the background (your turn ends while they keep working) | A toast when your turn ends, then one each time an agent reports back | One toast when the last agent of that prompt finishes, timed from your prompt |
+
+With `wait_for_agents` on:
+
+- "Approval needed" toasts still show, also when an agent asks, because Claude cannot go on until you answer.
+- Only agents count. A background shell such as a dev server never holds a toast back.
+- Only agents started by that prompt count. If an agent from an earlier prompt is still running, your new prompt still gets its toast when it is done.
+
+To get toasts only for finished prompts, approvals and errors, and none for each agent:
+
+```json
+"pluginConfigs": {
+  "task-notifier@claude-code-notifier": {
+    "options": { "wait_for_agents": true }
+  }
+}
+```
+
 ### Privacy
 
 Toasts show the start of Claude's reply, which can include code or file contents. Turn off `show_reply_preview` if you share your screen in meetings. Everything else stays on your machine, except phone push when you turn it on.
