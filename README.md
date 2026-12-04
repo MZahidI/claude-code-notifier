@@ -208,7 +208,7 @@ powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1
 
 It also runs on PowerShell 7, including macOS or Linux (`pwsh -File tests/run-tests.ps1`). `scripts/notify.ps1` is kept ASCII-only and Windows PowerShell 5.1 compatible on purpose: the Windows toast API is not available in PowerShell 7.
 
-The panel is a TypeScript hooks module in `panel/hooks/register.tsx`. Check and test it with the Claude Code CLI:
+The panel is a TypeScript hooks module in `panel/hooks/register.tsx`. Claude Code writes its API types into `panel/.claude-plugin/types/` (git-ignored) the first time it loads the panel from this folder, for example with `claude --plugin-dir panel`; until then the editor cannot resolve `claude-code` imports. Check and test it with the Claude Code CLI:
 
 ```
 claude plugin validate panel
