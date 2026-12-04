@@ -1,0 +1,10 @@
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+
+# Local test or log output (plugin data itself lives outside this folder)
+*.log
+*.bak-*

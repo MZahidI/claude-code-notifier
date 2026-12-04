@@ -1,0 +1,94 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "task-notifier",
+  "displayName": "Task Notifier",
+  "version": "1.1.0",
+  "description": "Native Windows toast notifications (bottom-right corner) when Claude finishes a task, needs your input, or stops with an error. Works per chat, so every conversation gets its own notification.",
+  "author": {
+    "name": "Task Notifier contributors"
+  },
+  "license": "MIT",
+  "keywords": ["notifications", "windows", "toast", "productivity", "vscode"],
+  "engines": {
+    "claude-code": ">=2.1.0"
+  },
+  "userConfig": {
+    "notify_on_complete": {
+      "type": "boolean",
+      "title": "Notify when a task completes",
+      "description": "Show a toast every time Claude finishes answering a prompt.",
+      "default": true
+    },
+    "notify_on_attention": {
+      "type": "boolean",
+      "title": "Notify when Claude needs you",
+      "description": "Show a toast when Claude is waiting for a permission approval or an answer to a question.",
+      "default": true
+    },
+    "notify_on_error": {
+      "type": "boolean",
+      "title": "Notify on errors",
+      "description": "Show a toast when a turn stops because of an error (rate limit, overload, auth, and so on).",
+      "default": true
+    },
+    "min_seconds": {
+      "type": "number",
+      "title": "Minimum task duration (seconds)",
+      "description": "Only notify about completed tasks that took at least this long. 0 notifies for every prompt.",
+      "default": 0,
+      "min": 0,
+      "max": 3600
+    },
+    "wait_for_agents": {
+      "type": "boolean",
+      "title": "Only notify when all agents are done",
+      "description": "When a prompt starts background agents, skip the toasts while they are still running and show one toast when the last one finishes. Off: a toast every time Claude stops, including after each agent reports back.",
+      "default": false
+    },
+    "skip_when_focused": {
+      "type": "boolean",
+      "title": "Skip when you are already looking",
+      "description": "Do not show a toast if the editor window for that project is the active window.",
+      "default": false
+    },
+    "sound": {
+      "type": "string",
+      "title": "Notification sound",
+      "description": "Windows sound to play with the toast.",
+      "default": "Default",
+      "options": ["Default", "IM", "Mail", "Reminder", "SMS", "Silent"]
+    },
+    "click_opens": {
+      "type": "string",
+      "title": "Clicking the toast opens",
+      "description": "Which editor to bring to the front for that project when you click the toast. auto detects the editor Claude runs in.",
+      "default": "auto",
+      "options": ["auto", "vscode", "vscode-insiders", "cursor", "windsurf", "vscodium", "none"]
+    },
+    "show_reply_preview": {
+      "type": "boolean",
+      "title": "Show a preview of Claude's reply",
+      "description": "Include the first words of Claude's final message in the toast.",
+      "default": true
+    },
+    "sender": {
+      "type": "string",
+      "title": "Toast sender",
+      "description": "Name shown on the toast. Switch to Windows PowerShell only if toasts do not appear on your machine.",
+      "default": "Claude Code",
+      "options": ["Claude Code", "Windows PowerShell"]
+    },
+    "phone_push": {
+      "type": "string",
+      "title": "Phone push (ntfy topic, optional)",
+      "description": "Also push to your phone with the free ntfy app: enter a hard-to-guess topic name (sent to ntfy.sh) or a full URL to your own ntfy server. Leave empty to disable.",
+      "default": ""
+    },
+    "keep_history": {
+      "type": "boolean",
+      "title": "Keep a task history",
+      "description": "Record completed tasks locally so /task-notifier:history can summarise your day.",
+      "default": true
+    }
+  }
+}

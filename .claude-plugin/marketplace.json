@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "task-notifier-local",
+  "description": "Local marketplace that ships the Task Notifier plugin.",
+  "owner": {
+    "name": "Task Notifier contributors"
+  },
+  "plugins": [
+    {
+      "name": "task-notifier",
+      "source": "./",
+      "description": "Windows toast notifications when Claude finishes a task, needs your input, or hits an error.",
+      "category": "productivity"
+    }
+  ]
+}
