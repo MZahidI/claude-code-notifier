@@ -1,9 +1,9 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "task-notifier-local",
-  "description": "Local marketplace that ships the Task Notifier plugin.",
+  "name": "claude-code-notifier",
+  "description": "Marketplace for the Task Notifier plugin: Windows toast notifications for Claude Code.",
   "owner": {
-    "name": "Task Notifier contributors"
+    "name": "MZahidI"
   },
   "plugins": [
     {

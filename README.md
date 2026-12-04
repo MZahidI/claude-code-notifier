@@ -14,7 +14,7 @@ Native Windows toast notifications (bottom-right corner, like any other Windows 
 
 Clicking a toast (or its **Open project** button) brings that project's VS Code window to the front. When a chat finishes, its pending "Approval needed" toast is cleared from the Action Center automatically.
 
-Extras, all optional: a minimum task duration so quick answers stay quiet, skip the toast when you are already looking at that window, sound choice, phone push through the free [ntfy](https://ntfy.sh) app, and a local task history with the `/task-notifier:history` command.
+Extras, all optional: a minimum task duration so quick answers stay quiet, one toast per prompt even when it runs background agents, skip the toast when you are already looking at that window, sound choice, phone push through the free [ntfy](https://ntfy.sh) app, and a local task history with the `/task-notifier:history` command.
 
 ## Requirements
 
@@ -23,50 +23,48 @@ Extras, all optional: a minimum task duration so quick answers stay quiet, skip 
 
 ## Install
 
-The VS Code extension does not offer the interactive `/plugin` command ("/plugin isn't available in this environment"), so use the install script. It needs nothing else installed.
+### VS Code extension
 
-1. Extract the zip to a permanent folder, for example `D:\Tools\task-notifier`. Claude loads the plugin from this folder, so do not delete or move it afterwards (if you move it, run the install script again).
-2. Open PowerShell and run the install script from that folder:
+The VS Code extension has no `/plugin` command, so add the plugin to your Claude Code user settings instead:
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File D:\Tools\task-notifier\scripts\install.ps1
+1. Open `%USERPROFILE%\.claude\settings.json` (create it if it does not exist) and add these two entries. If the file already has `extraKnownMarketplaces` or `enabledPlugins`, add the lines inside the existing blocks instead of adding the blocks twice.
+
+   ```json
+   {
+     "extraKnownMarketplaces": {
+       "claude-code-notifier": {
+         "source": { "source": "github", "repo": "MZahidI/claude-code-notifier" },
+         "autoUpdate": true
+       }
+     },
+     "enabledPlugins": {
+       "task-notifier@claude-code-notifier": true
+     }
+   }
    ```
 
-   It adds the plugin to your Claude Code user settings (`%USERPROFILE%\.claude\settings.json`), keeps everything else in that file, and writes a backup next to it first. It also unblocks the downloaded files.
-3. Reload VS Code: `Ctrl+Shift+P` then **Developer: Reload Window** (or close and reopen VS Code).
-4. Open a **new** Claude chat and send any prompt. A toast appears when Claude finishes. You can also type `/task-notifier:test` for a sample toast.
+2. Reload VS Code: `Ctrl+Shift+P` then **Developer: Reload Window** (or close and reopen VS Code). Claude Code downloads the plugin from GitHub by itself.
+3. Open a **new** Claude chat and type `/task-notifier:test`. A sample toast appears in the bottom-right corner.
 
-Check that Windows toasts work at all, without Claude:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File D:\Tools\task-notifier\scripts\notify.ps1 -Test
-```
-
-### Alternative: Claude Code CLI
-
-If you have the `claude` command in a terminal, these do the same as the install script (the CLI and the VS Code extension share the same settings):
+### Claude Code CLI
 
 ```
-claude plugin marketplace add D:\Tools\task-notifier
-claude plugin install task-notifier@task-notifier-local
+claude plugin marketplace add MZahidI/claude-code-notifier
+claude plugin install task-notifier@claude-code-notifier
 ```
 
-### Manual setup
+The CLI and the VS Code extension share the same settings, so installing in one installs in both.
 
-Add these entries to `%USERPROFILE%\.claude\settings.json` (merge them with what is already there; note the doubled backslashes):
+## Update
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "task-notifier-local": {
-      "source": { "source": "directory", "path": "D:\\Tools\\task-notifier" }
-    }
-  },
-  "enabledPlugins": {
-    "task-notifier@task-notifier-local": true
-  }
-}
+With `"autoUpdate": true` (as in the block above), Claude Code updates the plugin by itself when it starts. To update by hand from a terminal:
+
 ```
+claude plugin marketplace update claude-code-notifier
+claude plugin update task-notifier@claude-code-notifier
+```
+
+Then reload VS Code. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Settings
 
@@ -74,13 +72,13 @@ Every option has a sensible default, so you can skip this. To change options, ad
 
 ```json
 "pluginConfigs": {
-  "task-notifier@task-notifier-local": {
-    "options": { "min_seconds": 20, "sound": "IM", "skip_when_focused": true }
+  "task-notifier@claude-code-notifier": {
+    "options": { "min_seconds": 20, "sound": "IM", "wait_for_agents": true }
   }
 }
 ```
 
-In the Claude Code CLI you can also use `/plugin configure task-notifier@task-notifier-local`.
+In the Claude Code CLI you can also use `/plugin configure task-notifier@claude-code-notifier`.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -92,14 +90,43 @@ In the Claude Code CLI you can also use `/plugin configure task-notifier@task-no
 | `skip_when_focused` | false | No toast when that project's editor window is already active |
 | `sound` | Default | Default, IM, Mail, Reminder, SMS or Silent |
 | `click_opens` | auto | Editor to open on click: auto, vscode, vscode-insiders, cursor, windsurf, vscodium or none |
-| `show_reply_preview` | true | Show the start of Claude's reply (turn off on shared screens) |
+| `show_reply_preview` | true | Show the start of Claude's reply (turn off when you share your screen) |
 | `sender` | Claude Code | Name on the toast. Switch to "Windows PowerShell" only if toasts never appear |
 | `phone_push` | empty | ntfy topic (or full URL of your own ntfy server) to also push to your phone |
 | `keep_history` | true | Keep a local log for `/task-notifier:history` |
 
+### Sub-agents
+
+When a prompt uses sub-agents, what you get depends on how Claude runs them:
+
+| Sub-agents run | `wait_for_agents: false` (default) | `wait_for_agents: true` |
+|---|---|---|
+| In the foreground (Claude waits for them inside your turn) | One toast when the prompt is done | The same |
+| In the background (your turn ends while they keep working) | A toast when your turn ends, then one each time an agent reports back | One toast when the last agent of that prompt finishes, timed from your prompt |
+
+With `wait_for_agents` on:
+
+- "Approval needed" toasts still show, also when an agent asks, because Claude cannot go on until you answer.
+- Only agents count. A background shell such as a dev server never holds a toast back.
+- Only agents started by that prompt count. If an agent from an earlier prompt is still running, your new prompt still gets its toast when it is done.
+
+To get toasts only for finished prompts, approvals and errors, and none for each agent:
+
+```json
+"pluginConfigs": {
+  "task-notifier@claude-code-notifier": {
+    "options": { "wait_for_agents": true }
+  }
+}
+```
+
+### Privacy
+
+Toasts show the start of Claude's reply, which can include code or file contents. Turn off `show_reply_preview` if you share your screen in meetings. Everything else stays on your machine, except phone push when you turn it on.
+
 ### Phone push
 
-Install the ntfy app on your phone, subscribe to a long, hard-to-guess topic name (for example `claude-tasks-7f3k9q2m`), and put the same name in `phone_push`. Anyone who knows the topic name can read the messages on ntfy.sh, so use a random name or your own ntfy server, and consider turning off `show_reply_preview`.
+Install the ntfy app on your phone, subscribe to a long, hard-to-guess topic name (for example `claude-tasks-7f3k9q2m`), and put the same name in `phone_push`. Anyone who knows the topic name can read the messages on ntfy.sh, so use a random name or your own ntfy server, and turn off `show_reply_preview` if your replies may contain work code.
 
 ## Commands
 
@@ -111,7 +138,7 @@ Install the ntfy app on your phone, subscribe to a long, hard-to-guess topic nam
 The plugin registers four Claude Code hooks in `hooks/hooks.json`. Each one runs `scripts/notify.ps1` in the background (`async`), so Claude is never slowed down.
 
 - `UserPromptSubmit` stores when the prompt started and what it said, per chat, in the plugin's data folder.
-- `Stop` builds the "Task complete" toast. The chat title comes from the transcript (your rename, or the generated title VS Code shows); if the prompt hook has not finished yet, the start time and first prompt are also recovered from the transcript.
+- `Stop` builds the "Task complete" toast. The chat title comes from the transcript (your rename, or the generated title VS Code shows); the start time comes from the transcript too, so it stays right for slash commands and very fast replies.
 - `Notification` builds the "Approval needed" toast (the repeated "waiting for input" reminder is ignored because the completion toast already covers it).
 - `StopFailure` builds the error toast.
 
@@ -119,42 +146,59 @@ Toasts are tagged with the chat's session id. That is what keeps parallel chats 
 
 The first time it runs, the script registers a small notification identity for the current user (`HKCU\Software\Classes\AppUserModelId\ClaudeCode.TaskNotifier`) so the toasts are shown under the name "Claude Code" with the plugin icon, and so you can control them in Windows Settings > System > Notifications. No admin rights are needed.
 
-Data folder: `%USERPROFILE%\.claude\plugins\data\task-notifier-task-notifier-local\` with `sessions\` (per-chat state, cleaned after 14 days), `history.jsonl` and `notifier.log`.
+Data folder: `%USERPROFILE%\.claude\plugins\data\task-notifier-claude-code-notifier\` with `sessions\` (per-chat state, cleaned after 14 days), `history.jsonl` and `notifier.log`.
 
 ## Troubleshooting
 
+- **`/task-notifier:test` is unknown:** check the two entries in `settings.json` (a missing comma makes Claude Code ignore the whole file), reload VS Code and open a new chat.
 - **No toast at all:** check that Do Not Disturb / Focus is off and that "Claude Code" (or "Windows PowerShell") is allowed in Settings > System > Notifications. Then look at `notifier.log` in the data folder.
 - **Still nothing:** set `sender` to "Windows PowerShell". Some locked-down machines only allow toasts from registered apps.
-- **The test toast works but completion toasts do not:** run the install script again, reload VS Code, and start a new chat (existing chats keep the old setup). If you only use one-shot `claude -p` runs in a terminal, the process exits before the background hook finishes; in that case change `"async": true` to `false` for the `Stop` hook in `hooks/hooks.json`.
+- **The test toast works but completion toasts do not:** reload VS Code and start a new chat (existing chats keep the old setup). One-shot `claude -p` runs in a terminal exit before the background hook finishes, so they give no toast.
 - **Clicking opens the wrong editor:** set `click_opens` explicitly.
 - **Too many toasts:** raise `min_seconds` or turn on `skip_when_focused`. If one prompt gives a toast for every background agent, turn on `wait_for_agents`.
 
+## Uninstall
+
+Remove the `claude-code-notifier` entry from `extraKnownMarketplaces` and the `task-notifier@claude-code-notifier` entry from `enabledPlugins` in `settings.json`, then reload VS Code. With the CLI:
+
+```
+claude plugin uninstall task-notifier@claude-code-notifier
+claude plugin marketplace remove claude-code-notifier
+```
+
+Optionally delete the data folder and the registry key `HKCU\Software\Classes\AppUserModelId\ClaudeCode.TaskNotifier`.
+
 ## Development
 
-Run the test suite (it uses a dry-run mode, so no real toasts appear):
+Clone the repo, then point Claude Code at your working copy instead of GitHub (it replaces the GitHub entry; put the block from [Install](#install) back to return):
+
+```powershell
+git clone https://github.com/MZahidI/claude-code-notifier.git
+cd claude-code-notifier
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+```
+
+Reload VS Code after each change. Send a sample toast without Claude:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\notify.ps1 -Test
+```
+
+Run the test suite before you commit (it uses a dry-run mode, so no real toasts appear):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1
 ```
 
-It also runs on PowerShell 7 on macOS or Linux (`pwsh -File tests/run-tests.ps1`). `scripts/notify.ps1` is kept ASCII-only and Windows PowerShell 5.1 compatible on purpose: the Windows toast API is not available in PowerShell 7.
+It also runs on PowerShell 7, including macOS or Linux (`pwsh -File tests/run-tests.ps1`). `scripts/notify.ps1` is kept ASCII-only and Windows PowerShell 5.1 compatible on purpose: the Windows toast API is not available in PowerShell 7.
 
-## Uninstall
-
-```powershell
-powershell -ExecutionPolicy Bypass -File D:\Tools\task-notifier\scripts\install.ps1 -Uninstall
-```
-
-Then reload VS Code. With the CLI: `claude plugin uninstall task-notifier@task-notifier-local` and `claude plugin marketplace remove task-notifier-local`.
-
-Optionally delete the data folder and the registry key `HKCU\Software\Classes\AppUserModelId\ClaudeCode.TaskNotifier`.
+To release a version, raise `version` in `.claude-plugin/plugin.json` and add a section to `CHANGELOG.md`; users with `autoUpdate` get it on their next start.
 
 ## Ideas for later
 
+- Microsoft Teams, Slack or Google Chat message when a task finishes
+- Reminder when an approval is still unanswered after a few minutes
 - Daily summary toast at a set time
-- Slack or Microsoft Teams message when a long task finishes
-- Running total of tokens and cost per chat
-- Read the result aloud with Windows text-to-speech
 - macOS (Notification Center) and Linux (`notify-send`) support
 
 ## License

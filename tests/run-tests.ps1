@@ -307,6 +307,20 @@ try {
     Assert ($run.ExitCode -eq 0 -and $run.Out -match '\d+ completed, 2 errors') 'History summarises completed tasks and errors' ($run.Out -split "`n")[0]
     Assert ($run.Out -like '*Per project:*repo:*') 'History groups time per project'
 
+    Write-Host 'Data folder when run from Claude''s shell (no CLAUDE_PLUGIN_DATA)'
+    $fakeHome = Join-Path $work 'home'
+    $pluginData = Join-Path $fakeHome '.claude/plugins/data/task-notifier-claude-code-notifier'
+    New-Item -ItemType Directory -Path $pluginData -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $pluginData 'history.jsonl'), ('{"time":"' + [DateTime]::UtcNow.ToString('o') + '","event":"complete","project":"found-it","duration_s":5}' + "`n"))
+    $savedProfile = $env:USERPROFILE; $savedHome = $env:HOME
+    try {
+        $env:USERPROFILE = $fakeHome; $env:HOME = $fakeHome
+        $run = Invoke-Hook '' '' '${CLAUDE_PLUGIN_DATA}' @('-History', '-Days', '1')
+        Assert ($run.Out -match '1 completed' -and $run.Out -like '*found-it*') 'History finds the plugin data folder when the path was not filled in' ($run.Out -split "`n")[0]
+    } finally {
+        $env:USERPROFILE = $savedProfile; $env:HOME = $savedHome
+    }
+
     Write-Host 'Self-test command'
     $testData = New-DataDir
     $run = Invoke-Hook '' '' $testData @('-Test')
@@ -325,7 +339,7 @@ try {
         $null = & $hostExe @installArgs
         Assert ($LASTEXITCODE -eq 0) "$mode exits 0"
         $s = [System.IO.File]::ReadAllText($settingsFile) | ConvertFrom-Json
-        $ours = $null -ne $s.enabledPlugins.PSObject.Properties['task-notifier@task-notifier-local']
+        $ours = $null -ne $s.enabledPlugins.PSObject.Properties['task-notifier@claude-code-notifier']
         Assert ($ours -eq ($mode -eq 'install')) "$mode sets the plugin entry correctly"
         Assert ($s.permissions.allow -is [array] -and $s.permissions.allow[0] -eq 'Bash(git:*)' -and $s.permissions.deny -is [array] -and
             $s.hooks.Stop[0].hooks[0].command -eq 'echo hi' -and $s.enabledPlugins.'other@m' -eq $true) "$mode keeps the rest of settings.json intact" ([System.IO.File]::ReadAllText($settingsFile))

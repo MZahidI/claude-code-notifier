@@ -6,7 +6,7 @@ allowed-tools: Bash(powershell.exe:*), Bash(powershell:*)
 Send a sample Task Notifier toast by running this command once (Windows only):
 
 ```
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/notify.ps1" -Test
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/notify.ps1" -Test -DataDir "${CLAUDE_PLUGIN_DATA}"
 ```
 
 Then tell the user in one or two sentences what the command printed and that a toast should have appeared in the bottom-right corner of the screen.
