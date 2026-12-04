@@ -128,10 +128,26 @@ Toasts show the start of Claude's reply, which can include code or file contents
 
 Install the ntfy app on your phone, subscribe to a long, hard-to-guess topic name (for example `claude-tasks-7f3k9q2m`), and put the same name in `phone_push`. Anyone who knows the topic name can read the messages on ntfy.sh, so use a random name or your own ntfy server, and turn off `show_reply_preview` if your replies may contain work code.
 
+## Panel (optional)
+
+A second plugin in this repo, `task-notifier-panel`, adds a pane you open with `/notifier`. It works in the CLI, the VS Code extension and the desktop app.
+
+- **History:** today or the last 7 days: tasks done, errors, time per project and the last 8 tasks. It refreshes every 30 seconds while open.
+- **Settings:** every Task Notifier option as a checkbox, a choice you click through, or -10/+10 buttons. A change is saved to `pluginConfigs` in `settings.json` and applies to the next toast. `phone_push` only shows whether it is set.
+
+To install it, add one more line to `enabledPlugins` in `settings.json` (next to the Task Notifier line), then reload VS Code:
+
+```json
+"task-notifier-panel@claude-code-notifier": true
+```
+
+With the CLI: `claude plugin install task-notifier-panel@claude-code-notifier`. The panel needs a Claude Code version with plugin panes ("mods"); on an older version the toasts keep working without it.
+
 ## Commands
 
 - `/task-notifier:test` sends a sample toast and helps you fix it if nothing shows up.
 - `/task-notifier:history [days]` summarises what Claude finished today (or in the last N days): number of tasks, time spent per project, errors.
+- `/notifier` opens the panel, when `task-notifier-panel` is installed.
 
 ## How it works
 
@@ -192,7 +208,14 @@ powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1
 
 It also runs on PowerShell 7, including macOS or Linux (`pwsh -File tests/run-tests.ps1`). `scripts/notify.ps1` is kept ASCII-only and Windows PowerShell 5.1 compatible on purpose: the Windows toast API is not available in PowerShell 7.
 
-To release a version, raise `version` in `.claude-plugin/plugin.json` and add a section to `CHANGELOG.md`; users with `autoUpdate` get it on their next start.
+The panel is a TypeScript hooks module in `panel/hooks/register.tsx`. Check and test it with the Claude Code CLI:
+
+```
+claude plugin validate panel
+claude plugin test panel
+```
+
+To release a version, raise `version` in `.claude-plugin/plugin.json` (or `panel/.claude-plugin/plugin.json` for the panel) and add a section to `CHANGELOG.md`; users with `autoUpdate` get it on their next start.
 
 ## Ideas for later
 

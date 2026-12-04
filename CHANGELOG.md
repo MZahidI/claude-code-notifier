@@ -1,5 +1,10 @@
 # Changelog
 
+## Panel 0.1.0
+
+- New optional plugin `task-notifier-panel` (folder `panel/`): `/notifier` opens a pane with the task history (today or 7 days) and Task Notifier's settings, in the CLI, VS Code and the desktop app
+- The open pane refreshes every 30 seconds, so a task that just finished shows up without a click
+
 ## 1.1.0
 
 - Install from GitHub (`MZahidI/claude-code-notifier`); the marketplace is renamed from `task-notifier-local` to `claude-code-notifier`, so the plugin id is now `task-notifier@claude-code-notifier`
