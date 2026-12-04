@@ -23,41 +23,43 @@ Extras, all optional: a minimum task duration so quick answers stay quiet, one t
 
 ## Install
 
-### VS Code extension
-
-The VS Code extension has no `/plugin` command, so add the plugin to your Claude Code user settings instead:
-
-1. Open `%USERPROFILE%\.claude\settings.json` (create it if it does not exist) and add these two entries. If the file already has `extraKnownMarketplaces` or `enabledPlugins`, add the lines inside the existing blocks instead of adding the blocks twice.
-
-   ```json
-   {
-     "extraKnownMarketplaces": {
-       "claude-code-notifier": {
-         "source": { "source": "github", "repo": "MZahidI/claude-code-notifier" },
-         "autoUpdate": true
-       }
-     },
-     "enabledPlugins": {
-       "task-notifier@claude-code-notifier": true
-     }
-   }
-   ```
-
-2. Reload VS Code: `Ctrl+Shift+P` then **Developer: Reload Window** (or close and reopen VS Code). Claude Code downloads the plugin from GitHub by itself.
-3. Open a **new** Claude chat and type `/task-notifier:test`. A sample toast appears in the bottom-right corner.
-
-### Claude Code CLI
+Run these two commands in any terminal (PowerShell, Command Prompt or the VS Code terminal). They add the plugin to your Claude Code settings for you, so you do not edit any file:
 
 ```
 claude plugin marketplace add MZahidI/claude-code-notifier
 claude plugin install task-notifier@claude-code-notifier
 ```
 
-The CLI and the VS Code extension share the same settings, so installing in one installs in both.
+Then:
+
+1. Reload VS Code: `Ctrl+Shift+P` then **Developer: Reload Window** (or close and reopen VS Code). A running `claude` terminal session needs a restart too.
+2. Open a **new** Claude chat and type `/task-notifier:test`. A sample toast appears in the bottom-right corner.
+
+This works for the VS Code extension, the CLI and the desktop app: they all read the same settings (`%USERPROFILE%\.claude\settings.json`), so installing once installs everywhere. Want the panel too? See [Panel](#panel-optional).
+
+### Manual setup (no `claude` command)
+
+If the terminal says `claude` is not found, add the plugin to `%USERPROFILE%\.claude\settings.json` by hand (create the file if it does not exist). If the file already has `extraKnownMarketplaces` or `enabledPlugins`, add the lines inside the existing blocks instead of adding the blocks twice:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "claude-code-notifier": {
+      "source": { "source": "github", "repo": "MZahidI/claude-code-notifier" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "task-notifier@claude-code-notifier": true
+  }
+}
+```
+
+Then reload VS Code and test with `/task-notifier:test` as above.
 
 ## Update
 
-With `"autoUpdate": true` (as in the block above), Claude Code updates the plugin by itself when it starts. To update by hand from a terminal:
+The manual setup above turns on `"autoUpdate": true`, so Claude Code updates the plugin by itself when it starts. After the command install, updates are off by default for a marketplace like this one: turn them on by adding `"autoUpdate": true` to the `claude-code-notifier` entry in `settings.json` (as in the manual block), or update by hand from a terminal:
 
 ```
 claude plugin marketplace update claude-code-notifier
@@ -135,13 +137,13 @@ A second plugin in this repo, `task-notifier-panel`, adds a pane you open with `
 - **History:** today or the last 7 days: tasks done, errors, time per project and the last 8 tasks. It refreshes every 30 seconds while open.
 - **Settings:** every Task Notifier option as a checkbox, a choice you click through, or -10/+10 buttons. A change is saved to `pluginConfigs` in `settings.json` and applies to the next toast. `phone_push` only shows whether it is set.
 
-To install it, add one more line to `enabledPlugins` in `settings.json` (next to the Task Notifier line), then reload VS Code:
+To install it, run one more command (after the two in [Install](#install)), then reload VS Code:
 
-```json
-"task-notifier-panel@claude-code-notifier": true
+```
+claude plugin install task-notifier-panel@claude-code-notifier
 ```
 
-With the CLI: `claude plugin install task-notifier-panel@claude-code-notifier`. The panel needs a Claude Code version with plugin panes ("mods"); on an older version the toasts keep working without it.
+With the manual setup, add `"task-notifier-panel@claude-code-notifier": true` to `enabledPlugins` instead. The panel needs a Claude Code version with plugin panes ("mods"); on an older version the toasts keep working without it.
 
 ## Commands
 
@@ -166,7 +168,7 @@ Data folder: `%USERPROFILE%\.claude\plugins\data\task-notifier-claude-code-notif
 
 ## Troubleshooting
 
-- **`/task-notifier:test` is unknown:** check the two entries in `settings.json` (a missing comma makes Claude Code ignore the whole file), reload VS Code and open a new chat.
+- **`/task-notifier:test` is unknown:** run `claude plugin list` and check that `task-notifier@claude-code-notifier` is listed and enabled, then reload VS Code and open a new chat. With the manual setup, check the entries in `settings.json` (a missing comma makes Claude Code ignore the whole file).
 - **No toast at all:** check that Do Not Disturb / Focus is off and that "Claude Code" (or "Windows PowerShell") is allowed in Settings > System > Notifications. Then look at `notifier.log` in the data folder.
 - **Still nothing:** set `sender` to "Windows PowerShell". Some locked-down machines only allow toasts from registered apps.
 - **The test toast works but completion toasts do not:** reload VS Code and start a new chat (existing chats keep the old setup). One-shot `claude -p` runs in a terminal exit before the background hook finishes, so they give no toast.
@@ -175,12 +177,15 @@ Data folder: `%USERPROFILE%\.claude\plugins\data\task-notifier-claude-code-notif
 
 ## Uninstall
 
-Remove the `claude-code-notifier` entry from `extraKnownMarketplaces` and the `task-notifier@claude-code-notifier` entry from `enabledPlugins` in `settings.json`, then reload VS Code. With the CLI:
+From any terminal, then reload VS Code (with the manual setup, delete the entries you added to `settings.json` instead):
 
 ```
+claude plugin uninstall task-notifier-panel@claude-code-notifier
 claude plugin uninstall task-notifier@claude-code-notifier
 claude plugin marketplace remove claude-code-notifier
 ```
+
+Skip the first line if you never installed the panel.
 
 Optionally delete the data folder and the registry key `HKCU\Software\Classes\AppUserModelId\ClaudeCode.TaskNotifier`.
 
