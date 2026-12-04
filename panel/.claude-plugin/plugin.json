@@ -1,0 +1,8 @@
+{
+  "name": "task-notifier-panel",
+  "version": "0.1.0",
+  "description": "A pane for Task Notifier: your task history and its settings, in the CLI, VS Code and the desktop app. Open it with /notifier.",
+  "author": { "name": "MZahidI" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}
